@@ -350,7 +350,7 @@ def footer(r):
     <p>{E(L["notAffiliated"])}</p>
     <p><a href="https://www.facebook.com/61595778045748" rel="noopener">Follow HomeCircle on Facebook</a></p>
   </div>
-  <div><h2>Explore</h2><ul>{"".join(f'<li><a href="{r}{h}">{E(t)}</a></li>' for h, t in PAGES)}<li><a href="{r}find-treatment.html">Find treatment near you</a></li><li><a href="{r}queensland.html">Addiction support in Queensland</a></li><li><a href="{r}new-south-wales.html">Addiction support in New South Wales</a></li><li><a href="{r}victoria.html">Addiction support in Victoria</a></li><li><a href="{r}australia.html">Addiction support in Australia</a></li><li><a href="{r}before-you-drive.html">Before you drive</a></li></ul></div>
+  <div><h2>Explore</h2><ul>{"".join(f'<li><a href="{r}{h}">{E(t)}</a></li>' for h, t in PAGES)}<li><a href="{r}support-now.html">I need support now</a></li><li><a href="{r}start-here.html">Start here</a></li><li><a href="{r}find-treatment.html">Find treatment near you</a></li><li><a href="{r}queensland.html">Addiction support in Queensland</a></li><li><a href="{r}new-south-wales.html">Addiction support in New South Wales</a></li><li><a href="{r}victoria.html">Addiction support in Victoria</a></li><li><a href="{r}australia.html">Addiction support in Australia</a></li><li><a href="{r}before-you-drive.html">Before you drive</a></li></ul></div>
   <div><h2>About</h2><ul>
     <li><a href="{PRIVACY}">Privacy Policy</a></li>
     <li><a href="{TERMS}">Terms of Use</a></li>
@@ -368,6 +368,7 @@ def footer(r):
       <li><a class="second" href="tel:{ll["dial"]}">Call Lifeline {E(ll["displayNumber"])}<small>{E(ll["detail"])}</small></a></li>
     </ul>
     <p>{E(s_["sheetIntro"])}</p>
+    <a class="btn wide" href="{r}support-now.html">I need support now</a>
     <a class="btn ghost wide" href="{r}help.html">More helplines on the Help page</a>
     <button class="btn ghost wide plain" type="button" data-close>Close</button>
   </div>
@@ -564,6 +565,10 @@ def build_home():
         ("help.html", "Helplines", "000, Lifeline and every helpline in the app, plus lines in your state.", "Help", "handOnChest"),
         ("before-you-drive.html", "Before you drive", "Other ways home, what alcohol and drugs can do, official figures, and limits pages for each state and territory.", "Safety", "groundSee"),
     ]
+    now_tiles = [
+        ("support-now.html", "I need support now", "000, Lifeline and healthdirect at the top, then a short grounding exercise.", "Right now", "handOnChest"),
+        ("start-here.html", "Start here", "What to expect at your first meeting, and an optional first 30 days outline. No account.", "New here", "dayPlan"),
+    ]
     tiles = "".join(tile(h, t, s, tg, a, r) for h, t, s, tg, a in feats)
     body = f"""
 <section class="hero">
@@ -576,7 +581,9 @@ def build_home():
   </div>
   <div class="hero-art"><img src="assets/logo-192.png" alt="HomeCircle logo: three people with arms raised inside a circle" width="260" height="260"><p>You're not alone.</p></div>
 </section>
-<div class="notice"><strong>Need help right now?</strong> {E(L["notMedicalDevice"])} In an emergency call <a href="tel:000">000</a>. For crisis support call Lifeline on <a href="tel:131114">13 11 14</a>.</div>
+<div class="notice"><strong>Need help right now?</strong> {E(L["notMedicalDevice"])} In an emergency call <a href="tel:000">000</a>. For crisis support call Lifeline on <a href="tel:131114">13 11 14</a>. <a href="support-now.html">I need support now</a>.</div>
+<div class="grid g2">{"".join(tile(h, t, s, tg, a, r) for h, t, s, tg, a in now_tiles)}</div>
+<p><a href="start-here.html#first-meeting">What to expect at your first meeting</a></p>
 <h2>What you can do here</h2>
 <div class="grid g4">{tiles}</div>
 <div class="grid g4 mt">{"".join(tile(h, t, s, tg, a, r) for h, t, s, tg, a in feats2)}</div>
@@ -657,14 +664,15 @@ def holds_toggle(r):
 <p class="small">This choice is kept only in this browser (local storage). More health notes are on <a href="{r}your-circle.html#health">Your circle</a>.</p></div>"""
 
 # ---------- breathing widget ----------
-def breath_widget(ids, r, default):
+def breath_widget(ids, r, default, uid=""):
+    """uid keeps ids unique when one page has two players. Empty uid matches the original ids."""
     opts = "".join(f'<option value="{i}"{" selected" if i == default else ""}>{E(ITEMS[i]["title"])}</option>' for i in ids)
     cues = "".join(f'<div data-cue-for="{i}"><p><strong>{E(ITEMS[i]["title"])}:</strong> {E(ITEMS[i]["summary"])}</p><ul>' + "".join(f'<li><strong>{E(s["title"])}</strong>: {E(s["cue"])}</li>' for s in ITEMS[i]["steps"]) + "</ul></div>" for i in ids)
-    choose = f'<div><label for="b-pattern">Pattern</label><select id="b-pattern" data-pattern>{opts}</select></div>' if len(ids) > 1 else ""
+    choose = f'<div><label for="b-pattern{uid}">Pattern</label><select id="b-pattern{uid}" data-pattern>{opts}</select></div>' if len(ids) > 1 else ""
     return f"""<div class="breath player" data-breath="{default}">
   <div class="breath-stage" aria-hidden="true"><div class="breath-ring"></div><div class="breath-ball"></div><div class="breath-label dark"><b data-phase>Ready</b><span data-count></span></div></div>
   <div>
-    <div class="grid g2">{choose}<div><label for="b-min">Length</label><select id="b-min" data-minutes><option value="1">1 min</option><option value="3" selected>3 min</option><option value="5">5 min</option></select></div><div><label for="b-pace">{E(A["SITE"]["paceLabel"])}</label><select id="b-pace" data-pace><option value="1">{E(A["SITE"]["paceUsual"])}</option><option value="1.5">{E(A["SITE"]["paceSlower"])}</option></select></div></div>
+    <div class="grid g2">{choose}<div><label for="b-min{uid}">Length</label><select id="b-min{uid}" data-minutes><option value="1">1 min</option><option value="3" selected>3 min</option><option value="5">5 min</option></select></div><div><label for="b-pace{uid}">{E(A["SITE"]["paceLabel"])}</label><select id="b-pace{uid}" data-pace><option value="1">{E(A["SITE"]["paceUsual"])}</option><option value="1.5">{E(A["SITE"]["paceSlower"])}</option></select></div></div>
     <label class="check breath-js" hidden><input type="checkbox" data-still> {E(A["SITE"]["still"])}</label>
     <div class="btn-row"><button class="btn" type="button" data-start aria-pressed="false">Start</button><button class="btn ghost" type="button" data-bpause aria-pressed="false" hidden>Pause</button><span class="status" data-left aria-hidden="true"></span></div>
     <p class="small">{E(A["SITE"]["pace"])} {E(A["SITE"]["stillNote"])}</p>
@@ -842,6 +850,7 @@ def build_meetings():
     states = "".join(f'<option value="{s}">{s}</option>' for s in ["QLD", "NSW", "VIC", "WA", "SA", "TAS", "ACT", "NT"])
     body = f"""<h1>Find a meeting</h1>
 <p class="lede">AA and NA meetings across Australia, from the same public list the HomeCircle app uses. Search by suburb or postcode, and pick a day.</p>
+<div class="note"><p class="mt0"><strong>First meeting?</strong> Read <a href="start-here.html#first-meeting">what to expect at your first meeting</a>. Walking in a few minutes late, or just sitting and listening, is completely fine. HomeCircle does not host these meetings.</p></div>
 <form class="card" id="finder" role="search" hidden>
   <div class="form-row">
     <div class="wide"><label for="f-q">Suburb, postcode or meeting name</label><input type="search" id="f-q" name="q" autocomplete="off" placeholder="For example Bethania or 4205"></div>
@@ -1031,6 +1040,7 @@ def build_help():
 <p class="lede">We're here to support you. Help is always available. You're not alone.</p>
 <p><strong>{E(L["notMedicalDevice"])}</strong></p>
 <div class="notice"><strong>Call 000 immediately</strong> if a life is in danger. {E(HL["000"]["detail"])}</div>
+<div class="card sage mt ra-skip" id="support-now"><h2 class="mt0">I need support now</h2><p>000, Lifeline, healthdirect and a short grounding exercise, with the numbers at the top of the page.</p><a class="btn" href="support-now.html">I need support now</a></div>
 {access_help()}
 <h2>Helplines</h2>
 <div class="grid g3">{lines}</div>
@@ -1615,7 +1625,112 @@ def build_australia():
          body)
 
 
-build_home(); build_library(); build_steps(); build_meditations(); build_meetings(); build_help(); build_queensland(); build_new_south_wales(); build_victoria(); build_australia(); build_treatment(); build_drive(); build_support()
+def plain_line(name, one, detail, dial, button):
+    return f'<div class="card"><h3>{E(name)}</h3><p class="one">{E(one)}</p><p>{E(detail)}</p><div class="btn-row"><a class="btn ghost" href="tel:{dial}">{E(button)}</a></div></div>'
+
+def build_support_now():
+    """Crisis numbers first, then an offline grounding and breathing section, then the meeting finder."""
+    others = "".join(line_card(HL[i]) for i in ("suicide-call-back", "13yarn", "beyond-blue", "national-aod", "gambling"))
+    others += plain_line(
+        "Kids Helpline",
+        "Free counselling for anyone aged 5 to 25, any time, about anything. You can call or chat online.",
+        "24/7. Call 1800 55 1800",
+        "1800551800",
+        "Call 1800 55 1800",
+    )
+    others += plain_line(
+        "1800RESPECT",
+        "Anyone affected by domestic, family or sexual violence, and people supporting them. National.",
+        "24/7. Call 1800 737 732",
+        "1800737732",
+        "Call 1800RESPECT 1800 737 732",
+    )
+    ll = HL["lifeline"]
+    body = f"""<ul class="help-lines" id="now">
+  <li><a class="first" href="tel:000">Call 000<small>{E(HL["000"]["detail"])}</small></a></li>
+  <li><a class="second" href="tel:{ll["dial"]}">Call Lifeline {E(ll["displayNumber"])}<small>{E(ll["detail"])}</small></a></li>
+  <li><a href="tel:1800022222">Call healthdirect 1800 022 222<small>Free 24-hour health advice. Speak to a registered nurse.</small></a></li>
+</ul>
+<div class="btn-row"><a class="btn ghost" href="sms:{ll["textDial"]}">Text Lifeline {E(ll["textDisplay"])}</a></div>
+<h1>I need support now</h1>
+<p class="lede">If you or someone else is in danger, call 000. The numbers are on this page first. You don't have to do a breathing exercise, and you don't have to open anything else.</p>
+<p><strong>{E(L["notMedicalDevice"])}</strong> {E(L["gpLine"])}</p>
+<p>healthdirect is a free 24-hour health advice line. Call <a href="tel:1800022222">1800 022 222</a> to speak to a registered nurse about a health concern. In an emergency, call 000.</p>
+<h2>Other lines</h2>
+<div class="grid g2">{others}</div>
+<p><a href="help.html">Every helpline on the Help page</a>, including state and territory alcohol and drug lines.</p>
+<p class="small">These are independent services. HomeCircle isn't affiliated with or endorsed by them. Hours and numbers can change, so check the service's own website.</p>
+<h2 id="ground">A quick way to steady yourself</h2>
+<p>You can do this where you are. The words stay on this page, so they work offline, and you can read them with JavaScript turned off. Nothing is saved.</p>
+<div class="note"><strong>Stop if you need to.</strong> {E(L["trauma"])} {E(L["beforeYouStart"])}</div>
+<h3>Grounding, eyes open</h3>
+<ol>
+<li><strong>Five things you can see.</strong> Name them quietly, or just in your head.</li>
+<li><strong>Four things you can feel.</strong> For example the chair, your feet on the floor, your clothes, or the air on your skin.</li>
+<li><strong>Three sounds.</strong> Near or far.</li>
+<li><strong>Two smells.</strong> If you can't pick out a smell, notice two breaths of air instead.</li>
+<li><strong>One taste.</strong> Even if it is only your mouth right now.</li>
+</ol>
+<p>Stay with the room you're in. <a href="library/grounding-5-4-3-2-1.html">The longer grounding guide</a> is in the Library.</p>
+<h2 id="breathe">Breathing</h2>
+<div class="notice"><strong>Breath holds.</strong> {E(L["breathHold"])} The slow out-breath has no hold. If breath holds are hidden in this browser, box breathing is left out.</div>
+<p><strong>Slow out-breath, no hold.</strong> Breathe in for about 4. Breathe out for about 6. Repeat. This one never asks you to hold your breath.</p>
+{breath_widget(["breath-46"], "", "breath-46", "-slow")}
+<div class="card sage" data-holds-hidden-note hidden><h2 class="mt0">Breath holds are hidden in this browser</h2><p>You chose to hide breath holds, or saved a health note that rules them out. The slow out-breath above has no hold. Box breathing stays hidden until you ask to see it.</p><div class="btn-row"><button class="btn ghost" type="button" data-show-holds>Show box breathing anyway</button><a class="btn ghost" href="your-circle.html#health">Health safety</a></div></div>
+<div data-breath-hold>
+<h3>Box breathing</h3>
+<p>Only if a breath hold is right for you: breathe in for 4, rest for 4, breathe out for 4, rest for 4. Stop whenever you want. If a hold feels wrong, use the slow out-breath above. This is a way to steady yourself, not a treatment.</p>
+{breath_widget(["breath-box"], "", "breath-box", "-box")}
+</div>
+{holds_toggle("")}
+<p class="small">The moving circle runs in this browser and needs JavaScript. The counts above do not. Nothing is sent anywhere.</p>
+<h2 id="meeting">If a meeting would help</h2>
+<p>Walking in a few minutes late, or just sitting and listening, is completely fine. You don't have to speak.</p>
+<p>HomeCircle does not host these meetings. The finder is an independent directory of public AA and NA listings. {E(L["notAffiliated"])} Each group sets its own guidelines. Times can change, so check the official listing.</p>
+<div class="btn-row"><a class="btn" href="meetings.html">Find a meeting</a><a class="btn ghost" href="start-here.html#first-meeting">What to expect at your first meeting</a></div>"""
+    page("support-now.html", "", "I need support now – HomeCircle",
+         "Call 000 in an emergency, Lifeline on 13 11 14, or healthdirect on 1800 022 222. A short grounding exercise sits below the numbers. Support, not medical care.",
+         body)
+
+def build_start_here():
+    """A first-visit page in HomeCircle's own words. Not fellowship literature, and not a withdrawal timeline."""
+    body = f"""<div class="notice" id="safety"><strong>Don't stop suddenly without a doctor.</strong> Don't stop heavy drinking, or sedatives such as benzodiazepines (benzos), suddenly without a doctor. Stopping suddenly can be dangerous. Talk to your GP or a doctor first. In an emergency call <a href="tel:000">000</a>. For health advice, call healthdirect on <a href="tel:1800022222">1800 022 222</a>.</div>
+<div class="btn-row"><a class="btn danger" href="tel:000">Call 000</a><a class="btn" href="tel:1800022222">Call healthdirect 1800 022 222</a><a class="btn ghost" href="tel:131114">Call Lifeline 13 11 14</a></div>
+<h1>Start here</h1>
+<p class="lede">A calm path for a first visit. Plain language, free, and no account.</p>
+<p><strong>{E(L["notMedicalDevice"])}</strong> {E(L["gpLine"])} This page is not a treatment plan. It doesn't describe how a body changes over days or weeks.</p>
+<p>{E(L["notAffiliated"])} HomeCircle does not host, run or organise meetings. The meeting finder is an independent directory of public listings. A listing in the finder is not a meeting run by HomeCircle.</p>
+<h2 id="first-meeting">What to expect at your first meeting</h2>
+<p>Meetings are run by their own groups. HomeCircle is not in the room. Groups differ, so treat this as a rough picture, not a rule book.</p>
+<ul>
+<li>You don't have to speak. Sitting and listening is enough.</li>
+<li>Walking in a few minutes late, or just sitting and listening, is completely fine.</li>
+<li>You don't have to give your full name.</li>
+<li>This website is free, and the meeting finder doesn't ask you to sign in or pay.</li>
+<li>AA says there are no dues or fees for membership; groups usually take a collection to cover costs like rent and coffee. You can let a collection pass.</li>
+<li>Please respect the group's own guidelines, and don't record or share what people say.</li>
+</ul>
+<p>The finder shows what the public listing says. It can't tell you whether a room will suit you. If you need to know something practical, check the official listing or ask the group.</p>
+<div class="btn-row"><a class="btn" href="meetings.html">Find a meeting</a></div>
+<p class="small">{E(L["privateDetails"])}</p>
+<h2 id="first-30">First 30 days</h2>
+<p>Optional. A simple weekly outline if you want one thing to focus on. It is free, it needs no account, and nothing is saved unless you choose to write in <a href="your-circle.html">Your circle</a>, which stays in this browser.</p>
+<p>These are prompts, not a program and not medical advice. They are not a day-by-day withdrawal timeline, and they are not a promise about how anyone's body will feel.</p>
+<div class="grid g2">
+<div class="card"><h3>Week 1. Show up once</h3><p>Pick one meeting from the finder. You can arrive a few minutes late. You can sit and listen. You don't have to speak.</p></div>
+<div class="card"><h3>Week 2. Come back, or try another</h3><p>If the first room wasn't right for you, try one more, in person or online. Notice one thing you heard that you want to remember.</p></div>
+<div class="card"><h3>Week 3. One small contact, if you want it</h3><p>If it feels okay, say hello to one person, or say your first name. If it doesn't, listening is still enough. You can call a helpline instead of talking in the room.</p></div>
+<div class="card"><h3>Week 4. One thing you can repeat</h3><p>Choose one ordinary thing for the week ahead: another meeting, a meal, a walk, or a call to someone safe. This is a prompt for your week, not a plan for your body.</p></div>
+</div>
+<p>If a week goes differently, start again from wherever you are. This outline doesn't keep score.</p>
+<h2>If you need someone now</h2>
+<p><a href="support-now.html">I need support now</a> puts 000, Lifeline and a short grounding exercise on one page. <a href="find-treatment.html">Find treatment near you</a> lists official finders if you want a GP or a service. HomeCircle doesn't provide treatment.</p>
+<p class="small">{E(L["notAffiliated"])}</p>"""
+    page("start-here.html", "", "Start here: what to expect at your first meeting – HomeCircle",
+         "What to expect at a first meeting, a link to the meetings directory, and an optional first 30 days outline. HomeCircle doesn't host meetings. Support, not medical care.",
+         body)
+
+build_home(); build_library(); build_steps(); build_meditations(); build_meetings(); build_help(); build_queensland(); build_new_south_wales(); build_victoria(); build_australia(); build_treatment(); build_drive(); build_support(); build_support_now(); build_start_here()
 import sys as _os_sys; _os_sys.path.insert(0, str(ROOT / 'tools')); import other_support; other_support.build(page)
 for i in C["items"]:
     build_item(i)

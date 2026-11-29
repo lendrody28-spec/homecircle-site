@@ -190,5 +190,13 @@
   "other-support-domestic-violence.html": {
     "title": "Domestic violence support – HomeCircle",
     "description": "1800RESPECT and official information on domestic and family violence, including support for children. If you're in danger now, call 000."
+  },
+  "support-now.html": {
+    "title": "I need support now – HomeCircle",
+    "description": "Call 000 in an emergency, Lifeline on 13 11 14, or healthdirect on 1800 022 222. A short grounding exercise sits below the numbers. Support, not medical care."
+  },
+  "start-here.html": {
+    "title": "Start here: what to expect at your first meeting – HomeCircle",
+    "description": "What to expect at a first meeting, a link to the meetings directory, and an optional first 30 days outline. HomeCircle doesn't host meetings. Support, not medical care."
   }
 }
