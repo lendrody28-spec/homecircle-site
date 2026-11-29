@@ -9,6 +9,8 @@ Free website for the HomeCircle recovery support app (au.endrody.homecircle), se
 - meditations.html – animated breathing guide and meditations
 - meetings.html – meeting finder that reads the app's public feed in the browser
 - help.html – every helpline in the app's HelpDirectory, Family & Partners, GA state contacts, and alcohol and drug lines by state
+- support-now.html – I need support now: 000, Lifeline 13 11 14 and healthdirect 1800 022 222 at the top, then a short offline grounding and breathing section (box breathing hides when breath holds are off), then the meeting finder. Test: `python3 tools/test_start_pages.py`
+- start-here.html – Start here, and what to expect at a first meeting, plus an optional first 30 days outline. HomeCircle's own words. HomeCircle does not host meetings. Test: `python3 tools/test_start_pages.py`
 - find-treatment.html – Find treatment near you (step 1): official treatment finders, the National Alcohol and Other Drug Hotline, state and territory lines, and a free vs paid explainer with Raven's cost labels. No clinic list, no location access. Test: `python3 tools/test_treatment.py`
 - your-circle.html – optional day count, journal and health safety notes, stored only in the browser's localStorage
 - support.html – contact and FAQs
