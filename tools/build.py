@@ -172,16 +172,23 @@ def kai_data_v():
 HL = {v["id"]: v for v in H["lines"].values()}
 RA_SAVE = 'Read aloud downloads that page\'s recordings from this website. <a href="{u}#website">More in the privacy policy</a>.'.format(u=PRIVACY)
 BROWSER_ONLY = "Site features that save anything (your day count, journal, health notes and Kai chat) keep it only in this browser's local storage. Nothing is sent to HomeCircle."
-# Honest line for tools that do not keep what you type. Do not use it on Your circle or Kai: those stay in this browser until you clear them.
-TRUST_LINE = '<p class="trust-line small">Nothing you type is saved by HomeCircle — what you type stays on your screen and clears when you close this tab.</p>'
+# Meetings search is not stored. Breathing and meditation pages can still keep Kai chat and the breath-hold setting in this browser.
+TRUST_SEARCH = '<p class="trust-line small">Your search stays on this page and clears when you close this tab. Nothing is sent to HomeCircle.</p>'
+TRUST_TOOL = '<p class="trust-line small">Nothing on this page is sent to HomeCircle (if you use the Kai chat drawer or hide breath holds, those stay only in this browser\'s local storage).</p>'
 QUICK_EXIT_HREF = "https://www.bom.gov.au/"
 QUICK_EXIT_NOTE = "Quick exit leaves this page fast. It does not clear your browser history. A private window is safer."
+QUICK_EXIT_WIPE_NOTE = "Quick exit leaves this page fast. It does not clear your browser history. On this page, Quick exit also clears what this site saved in this browser."
+QUICK_EXIT_WIPE_PAGES = frozenset({"families/safety.html", "other-support-domestic-violence.html"})
 
-def crisis_bar():
-    """000 and Lifeline first, then Quick exit. The link works with JavaScript off; site.js upgrades the click."""
+def crisis_bar(path=""):
+    """000 and Lifeline first, then Quick exit. The link works with JavaScript off; site.js upgrades the click.
+    Storage is cleared only on the two safety pages, which say so in the note."""
+    wipe = path in QUICK_EXIT_WIPE_PAGES
+    wipe_attr = ' data-quick-exit-wipe="true"' if wipe else ""
+    note = QUICK_EXIT_WIPE_NOTE if wipe else QUICK_EXIT_NOTE
     return f"""<div class="crisis-bar fam-strip" role="region" aria-label="Call for help now">
-<a class="btn danger" href="tel:000">Call 000</a><a class="btn" href="tel:131114">Lifeline 13 11 14</a><a class="btn ghost fam-exit" id="quick-exit" href="{QUICK_EXIT_HREF}" aria-label="Quick exit, leaves this site" aria-describedby="quick-exit-note">Quick exit</a>
-<p class="small fam-exit-note" id="quick-exit-note">{QUICK_EXIT_NOTE}</p>
+<a class="btn danger" href="tel:000">Call 000</a><a class="btn" href="tel:131114">Lifeline 13 11 14</a><a class="btn ghost fam-exit" id="quick-exit" href="{QUICK_EXIT_HREF}"{wipe_attr} aria-label="Quick exit, leaves this site" aria-describedby="quick-exit-note">Quick exit</a>
+<p class="small fam-exit-note" id="quick-exit-note">{note}</p>
 </div>"""
 
 def who_fork(start_here=False):
@@ -298,7 +305,7 @@ def head(title, desc, r, path=""):
 <body>
 <a class="skip" href="#main">Skip to content</a>"""
 
-def header(active, r):
+def header(active, r, path=""):
     lis = "".join(f'<li><a href="{r}{h}"{" aria-current=\"page\"" if h == active else ""}>{E(t)}</a></li>' for h, t in PAGES)
     return f"""
 <header class="site-head"><div class="wrap">
@@ -307,7 +314,7 @@ def header(active, r):
   <button class="btn ghost menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" hidden>Menu</button>
   <nav class="nav" id="site-nav" aria-label="Main"><ul>{lis}<li class="region-switch-item"><a class="region-switch region-switch-menu" href="https://homecirclerecovery.com/">In the US? Go to HomeCircle US</a></li></ul></nav>
 </div></header>
-{crisis_bar()}
+{crisis_bar(path)}
 <a class="help-pill" id="help-pill" href="{r}help.html#now" aria-label="{E(C["crisis"]["accessibilityLabel"])}" aria-describedby="help-pill-hint" aria-controls="help-dialog">{HEART}<span aria-hidden="true">Help</span></a>
 <a class="fam-link" href="{r}families/index.html">For families &amp; partners</a>
 <span class="sr-only" id="help-pill-hint">{E(C["crisis"]["accessibilityHint"])}</span>"""
@@ -488,9 +495,11 @@ def page(path, active, title, desc, body):
         title = SEO_META[path]["title"]
         desc = SEO_META[path]["description"]
     r = "../" * path.count("/")
+    if path in QUICK_EXIT_WIPE_PAGES:
+        body = '<p class="note" id="quick-exit-clears"><strong>Quick exit on this page.</strong> It leaves fast and does not clear your browser history. It also clears what this site saved in this browser.</p>\n' + body
     if ra_read_page(path): body = ra_insert_bar(path, body)
     if path == "help.html": RA_HELP_BODY = body
-    out = head(title, desc, r, path) + header(active, r) + f'\n<main id="main"><div class="wrap">\n{body}\n</div></main>' + footer(r)
+    out = head(title, desc, r, path) + header(active, r, path) + f'\n<main id="main"><div class="wrap">\n{body}\n</div></main>' + footer(r)
     if path.startswith("families/") or path in ("before-you-drive.html", "other-support.html", "other-support-domestic-violence.html", "hard-moments.html") or not KAI_ON:  # no Kai chat on families, the drive page, Other support, Hard moments (nothing saved on that page) or anywhere while KAI_ON is False
         out = re.sub(r'<script src="[^"]*kai[^"]*" defer></script>\n', "", out)
         out = re.sub(r'\n<div class="kai" id="kai".*?\n</div>(?=\n</body>)', "", out, flags=re.S)
@@ -785,8 +794,8 @@ def finish_item(i, path, parts, main, r):
         if links:
             main.append(src_list(links, "Read more"))
     main.append(f'<p class="small">{E(L["gpLine"])}</p>')
-    if i["kind"] in ("breathing", "meditation"):
-        main.append(TRUST_LINE)
+    if i["kind"] == "breathing":
+        main.append(TRUST_TOOL)
     body = "".join(parts) + f'<div class="layout"><div>{"".join(main)}</div>{aside(r)}</div>'
     page(path, "library.html", f'{title_of(i)} – HomeCircle Library', web(i["summary"]), body)
 
@@ -871,7 +880,7 @@ def build_meditations():
 <h2>Breathing practices</h2>{HOLDS_NOTE}<div class="grid g3">{tiles_b}</div>
 <h2>Meditations</h2><p>Each meditation is a few short steps. Eyes can stay open. Stop if you feel unwell.</p><div class="grid g3">{tiles_m}</div>
 <p class="note small">{E(L["trauma"])} {E(L["gpLine"])}</p>
-{TRUST_LINE}"""
+{TRUST_TOOL}"""
     page("meditations.html", "meditations.html", "Meditations and breathing – HomeCircle", "A free animated breathing guide (box, 4-7-8, slow out-breath) and short guided meditations.", body)
 
 def build_meetings():
@@ -880,7 +889,7 @@ def build_meetings():
     body = f"""<h1>Find a meeting</h1>
 <p class="lede">AA and NA meetings across Australia, from the same public list the HomeCircle app uses. Search by suburb or postcode, and pick a day.</p>
 <div class="note"><p class="mt0"><strong>First meeting?</strong> Read <a href="start-here.html#first-meeting">what to expect at your first meeting</a>. Walking in a few minutes late, or just sitting and listening, is completely fine. HomeCircle does not host these meetings.</p></div>
-{TRUST_LINE}
+{TRUST_SEARCH}
 <form class="card" id="finder" role="search" hidden>
   <div class="form-row">
     <div class="wide"><label for="f-q">Suburb, postcode or meeting name</label><input type="search" id="f-q" name="q" autocomplete="off" placeholder="For example Bethania or 4205"></div>
@@ -1710,7 +1719,7 @@ def build_support_now():
 <h2 id="breathe">Breathing</h2>
 <div class="notice"><strong>Breath holds.</strong> {E(L["breathHold"])} The slow out-breath has no hold. If breath holds are hidden in this browser, box breathing is left out.</div>
 <p><strong>Slow out-breath, no hold.</strong> Breathe in for about 4. Breathe out for about 6. Repeat. This one never asks you to hold your breath.</p>
-{TRUST_LINE}
+{TRUST_TOOL}
 {slow_breath}
 <div class="card sage" data-holds-hidden-note hidden><h2 class="mt0">Breath holds are hidden in this browser</h2><p>You chose to hide breath holds, or saved a health note that rules them out. The slow out-breath above has no hold. Box breathing stays hidden until you ask to see it.</p><div class="btn-row"><button class="btn ghost" type="button" data-show-holds>Show box breathing anyway</button><a class="btn ghost" href="your-circle.html#health">Health safety</a></div></div>
 <div data-breath-hold>

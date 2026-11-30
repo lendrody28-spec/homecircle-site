@@ -68,6 +68,9 @@
 
   /* Quick exit is a real link (it still leaves if JavaScript is off).
      A plain click uses location.replace so Back does not return to this page.
+     Storage is wiped only when the link is marked data-quick-exit-wipe="true"
+     (the family-violence and domestic-violence pages). Other pages keep the
+     day count, journal, health notes and Kai chat.
      Escape is not bound here: it closes #help-dialog, closes the menu, and stops the breathing pacer. */
   var qe = document.getElementById("quick-exit");
   if (qe) {
@@ -75,17 +78,19 @@
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       var dest = qe.getAttribute("href") || "https://www.bom.gov.au/";
-      function wipe(st) {
-        try {
-          for (var i = st.length - 1; i >= 0; i--) {
-            var k = st.key(i);
-            if (k && /^(hc|kai)/i.test(k)) st.removeItem(k);
-          }
-        } catch (err) {}
+      if (qe.getAttribute("data-quick-exit-wipe") === "true") {
+        function wipe(st) {
+          try {
+            for (var i = st.length - 1; i >= 0; i--) {
+              var k = st.key(i);
+              if (k && /^(hc|kai)/i.test(k)) st.removeItem(k);
+            }
+          } catch (err) {}
+        }
+        wipe(window.localStorage);
+        wipe(window.sessionStorage);
+        try { document.body.innerHTML = ""; } catch (err) {}
       }
-      wipe(window.localStorage);
-      wipe(window.sessionStorage);
-      try { document.body.innerHTML = ""; } catch (err) {}
       location.replace(dest);
     });
   }
