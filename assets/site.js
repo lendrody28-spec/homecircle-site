@@ -66,6 +66,30 @@
     window.addEventListener("scroll", function () { if (nav.classList.contains("open")) sizeNav(); }, { passive: true });
   }
 
+  /* Quick exit is a real link (it still leaves if JavaScript is off).
+     A plain click uses location.replace so Back does not return to this page.
+     Escape is not bound here: it closes #help-dialog, closes the menu, and stops the breathing pacer. */
+  var qe = document.getElementById("quick-exit");
+  if (qe) {
+    qe.addEventListener("click", function (e) {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      var dest = qe.getAttribute("href") || "https://www.bom.gov.au/";
+      function wipe(st) {
+        try {
+          for (var i = st.length - 1; i >= 0; i--) {
+            var k = st.key(i);
+            if (k && /^(hc|kai)/i.test(k)) st.removeItem(k);
+          }
+        } catch (err) {}
+      }
+      wipe(window.localStorage);
+      wipe(window.sessionStorage);
+      try { document.body.innerHTML = ""; } catch (err) {}
+      location.replace(dest);
+    });
+  }
+
   /* Library filter chips */
   var chips = document.querySelectorAll("[data-filter]");
   if (chips.length) {

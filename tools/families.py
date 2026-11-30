@@ -15,11 +15,8 @@ def svc(name, who, phone=None, hours=None, url=None, url_label="Open site", extr
     btns = (tel(phone) if phone else "") + (link(url, url_label) if url else "")
     return f'<div class="card"><h3>{name}</h3><p>{who}</p>{h}{extra}<div class="btn-row">{btns}</div><p class="small">{CHECKED}</p></div>'
 
-TOP = """<div class="fam-strip" role="region" aria-label="Call for help now"><strong>Call for help now:</strong>
-<a class="btn danger" href="tel:000">Call 000</a><a class="btn" href="tel:131114">Lifeline 13 11 14</a>
-<button class="btn ghost fam-exit" type="button" id="quick-exit" aria-label="Quick exit, leaves this site">Quick exit, leaves this site<span class="small fam-esc"> (Esc)</span></button>
-<span class="small fam-exit-note">Quick exit won't clear your browser history. A private window is safer.</span></div>
-<p class="fam-scared"><strong>If you're scared of them, call <a href="tel:000">000</a> or 1800RESPECT <a href="tel:1800737732">1800 737 732</a>.</strong></p>"""
+# 000, Lifeline and Quick exit are the site-wide crisis bar (tools/build.py). This line stays page-specific.
+TOP = """<p class="fam-scared"><strong>If you're scared of them, call <a href="tel:000">000</a> or 1800RESPECT <a href="tel:1800737732">1800 737 732</a>.</strong></p>"""
 KIDS_SCARED = """<p class="fam-scared"><strong>If you're scared or in danger, call <a href="tel:000">000</a>. You can call Kids Helpline any time on <a href="tel:1800551800">1800 55 1800</a>.</strong></p>"""
 
 SHARE = """<div class="card sage mt ra-skip"><h2 class="mt0">Share this page</h2><p>Send it to someone you care about, or copy the link. HomeCircle doesn't track shares.</p>
