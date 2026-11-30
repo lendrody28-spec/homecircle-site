@@ -4,24 +4,17 @@
 OS_INTRO = "HomeCircle doesn't run, host or list these groups. We link to official finders and services so you can find support near you. HomeCircle is independent and isn't affiliated with or endorsed by any service we link to."
 OS_INTRO_DV = "HomeCircle doesn't run or list these services. We link to official services and directories. HomeCircle is independent and isn't affiliated with or endorsed by any service we link to."
 OS_UNDER18 = "If you're under 18, Kids Helpline is there any time on 1800 55 1800."
-OS_QEXIT_NOTE = "Quick exit (Esc) takes you away from this page fast. It doesn't clear your browser history. A private window is safer."
 OS_DANGER = "If you're in danger now, call 000."
 OS_PLAN = "1800RESPECT can help you plan for your safety."
 OS_CHILDREN = "Children can be affected by violence at home, even when it isn't aimed at them, including by seeing or hearing it. Support is available for children and for parents. 1800RESPECT explains more. Young people can call Kids Helpline any time on 1800 55 1800."
 OS_TECH = "If someone may be checking your phone or computer, use a device they can't access. eSafety has more about tech-based abuse."
 OS_WOMEN_GAP = "There isn't one national directory of women's groups. These finders can help."
-OS_FAM_JS = '<script src="assets/families.js" defer></script>'
 
 def other_support_top(danger=False):
-    danger_p = f'<p class="fam-scared"><strong>{OS_DANGER}</strong></p>\n' if danger else ""
-    respect = '<a class="btn" href="tel:1800737732">Call 1800RESPECT 1800 737 732</a>' if danger else ""
-    return (
-        '<div class="fam-strip" role="region" aria-label="Call for help now"><strong>Call for help now:</strong>\n'
-        f'<a class="btn danger" href="tel:000">Call 000</a><a class="btn" href="tel:131114">Lifeline 13 11 14</a>{respect}\n'
-        '<button class="btn ghost fam-exit" type="button" id="quick-exit" aria-label="Quick exit, leaves this site">Quick exit, leaves this site<span class="small fam-esc"> (Esc)</span></button>\n'
-        f'<span class="small fam-exit-note">{OS_QEXIT_NOTE}</span></div>\n'
-        f"{danger_p}"
-    )
+    # 000, Lifeline and Quick exit are the site-wide crisis bar. This line stays page-specific.
+    if not danger:
+        return ""
+    return f'<p class="fam-scared"><strong>{OS_DANGER}</strong></p>\n'
 
 def build(page):
     body = f"""{other_support_top()}
@@ -85,7 +78,7 @@ def build(page):
 <p>The Rainbow Sexual, Domestic and Family Violence Helpline is on <a href="tel:1800497212">1800 497 212</a>.</p>
 <p>For types of abuse, effects on children, official help and safe-browsing notes, see <a href="other-support-domestic-violence.html">domestic violence support</a>.</p>
 <div class="btn-row"><a class="btn" href="tel:000">Call 000</a><a class="btn" href="tel:1800737732">Call 1800RESPECT 1800 737 732</a><a class="btn" href="other-support-domestic-violence.html">Domestic violence support</a></div>
-{OS_FAM_JS}"""
+"""
     page(
         "other-support.html",
         "other-support.html",
@@ -127,8 +120,8 @@ def build(page):
 <h2 id="tech">Tech safety</h2>
 <p>{OS_TECH}</p>
 <div class="btn-row"><a class="btn ghost" href="https://www.esafety.gov.au/key-topics/domestic-family-violence" rel="noopener">eSafety: domestic violence</a><a class="btn ghost" href="https://www.esafety.gov.au/key-topics/tech-based-abuse/i-may-be-experiencing-it" rel="noopener">eSafety: I may be experiencing tech-based abuse</a></div>
-<p>1800RESPECT also asks: <a href="https://1800respect.org.au/" rel="noopener">Are you worried someone will find out you visited this website?</a></p>
-{OS_FAM_JS}"""
+<p>1800RESPECT also asks: <a href="https://1800respect.org.au/" rel="noopener">Are you worried someone will find out you visited this website?</a> Quick exit, in the bar at the top of this page, leaves fast. It does not clear your browser history.</p>
+"""
     page(
         "other-support-domestic-violence.html",
         "other-support.html",

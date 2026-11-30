@@ -48,6 +48,7 @@ def title_of(i):
 
 PAGES = [("index.html", "Home"), ("library.html", "Library"), ("twelve-steps.html", "12 Steps"),
          ("meditations.html", "Meditations & breathing"), ("meetings.html", "Meetings"),
+         ("hard-moments.html", "Hard moments"),
          ("other-support.html", "Other support"),
          ("help.html", "Help"), ("families/index.html", "For families & partners"), ("your-circle.html", "Your circle"), ("support.html", "Support")]
 PRIVACY = L["privacyURL"]
@@ -65,6 +66,7 @@ SITE_URL = "https://homecircle.au"
 # Published HTML paths on each site. hreflang tags are generated from the intersection.
 AU_SITE_PATHS = {
     'events.html',
+    'hard-moments.html',
     'families/child.html',
     'families/family.html',
     'families/friend.html',
@@ -170,6 +172,35 @@ def kai_data_v():
 HL = {v["id"]: v for v in H["lines"].values()}
 RA_SAVE = 'Read aloud downloads that page\'s recordings from this website. <a href="{u}#website">More in the privacy policy</a>.'.format(u=PRIVACY)
 BROWSER_ONLY = "Site features that save anything (your day count, journal, health notes and Kai chat) keep it only in this browser's local storage. Nothing is sent to HomeCircle."
+# Meetings search is not stored. Breathing and meditation pages can still keep Kai chat and the breath-hold setting in this browser.
+TRUST_SEARCH = '<p class="trust-line small">Your search stays on this page and clears when you close this tab. Nothing is sent to HomeCircle.</p>'
+TRUST_TOOL = '<p class="trust-line small">Nothing on this page is sent to HomeCircle (if you use the Kai chat drawer or hide breath holds, those stay only in this browser\'s local storage).</p>'
+QUICK_EXIT_HREF = "https://www.bom.gov.au/"
+QUICK_EXIT_NOTE = "Quick exit leaves this page fast. It does not clear your browser history. A private window is safer."
+QUICK_EXIT_WIPE_NOTE = "Quick exit leaves this page fast. It does not clear your browser history. On this page, Quick exit also clears what this site saved in this browser."
+QUICK_EXIT_WIPE_PAGES = frozenset({"families/safety.html", "other-support-domestic-violence.html"})
+
+def crisis_bar(path=""):
+    """000 and Lifeline first, then Quick exit. The link works with JavaScript off; site.js upgrades the click.
+    Storage is cleared only on the two safety pages, which say so in the note."""
+    wipe = path in QUICK_EXIT_WIPE_PAGES
+    wipe_attr = ' data-quick-exit-wipe="true"' if wipe else ""
+    note = QUICK_EXIT_WIPE_NOTE if wipe else QUICK_EXIT_NOTE
+    return f"""<div class="crisis-bar fam-strip" role="region" aria-label="Call for help now">
+<a class="btn danger" href="tel:000">Call 000</a><a class="btn" href="tel:131114">Lifeline 13 11 14</a><a class="btn ghost fam-exit" id="quick-exit" href="{QUICK_EXIT_HREF}"{wipe_attr} aria-label="Quick exit, leaves this site" aria-describedby="quick-exit-note">Quick exit</a>
+<p class="small fam-exit-note" id="quick-exit-note">{note}</p>
+</div>"""
+
+def who_fork(start_here=False):
+    """Two doors: for yourself, and for someone you care about."""
+    start = ' aria-current="page"' if start_here else ""
+    return f"""<section class="who-fork" aria-labelledby="who-fork-h">
+<h2 id="who-fork-h">For you, or for someone you care about</h2>
+<div class="grid g2">
+<div class="card fork-door"><h3>For yourself</h3><p>A calm place to begin, or help for the next few minutes.</p><div class="btn-row"><a class="btn" href="start-here.html"{start}>Start here</a><a class="btn ghost" href="support-now.html">I need support now</a><a class="btn ghost" href="hard-moments.html">Hard moments</a></div></div>
+<div class="card fork-door"><h3>For someone you care about</h3><p>For a partner, parent, child, family member or friend.</p><div class="btn-row"><a class="btn" href="families/index.html">For families &amp; partners</a></div></div>
+</div>
+</section>"""
 SLUG = {
     "breath-box": "box-breathing", "breath-478": "4-7-8-breathing", "breath-46": "slow-out-breath",
     "guide-urge": "urge-surfing", "guide-halt": "halt", "guide-24h": "24-hour-plan", "guide-54321": "grounding-5-4-3-2-1",
@@ -274,7 +305,7 @@ def head(title, desc, r, path=""):
 <body>
 <a class="skip" href="#main">Skip to content</a>"""
 
-def header(active, r):
+def header(active, r, path=""):
     lis = "".join(f'<li><a href="{r}{h}"{" aria-current=\"page\"" if h == active else ""}>{E(t)}</a></li>' for h, t in PAGES)
     return f"""
 <header class="site-head"><div class="wrap">
@@ -283,6 +314,7 @@ def header(active, r):
   <button class="btn ghost menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" hidden>Menu</button>
   <nav class="nav" id="site-nav" aria-label="Main"><ul>{lis}<li class="region-switch-item"><a class="region-switch region-switch-menu" href="https://homecirclerecovery.com/">In the US? Go to HomeCircle US</a></li></ul></nav>
 </div></header>
+{crisis_bar(path)}
 <a class="help-pill" id="help-pill" href="{r}help.html#now" aria-label="{E(C["crisis"]["accessibilityLabel"])}" aria-describedby="help-pill-hint" aria-controls="help-dialog">{HEART}<span aria-hidden="true">Help</span></a>
 <a class="fam-link" href="{r}families/index.html">For families &amp; partners</a>
 <span class="sr-only" id="help-pill-hint">{E(C["crisis"]["accessibilityHint"])}</span>"""
@@ -357,7 +389,7 @@ def footer(r):
     <li><a href="{r}support.html#website">About this website</a></li>
     <li><a href="mailto:support@homecircle.au">Contact</a></li>
     <li><a href="mailto:{L["supportEmail"]}">{L["supportEmail"]}</a> (not a crisis line)</li>
-  </ul><p class="small">{E(BROWSER_ONLY)} {RA_SAVE}</p></div>
+  </ul><p class="small">{E(BROWSER_ONLY)} {RA_SAVE}</p><p class="small">Quick exit, in the bar at the top of every page, leaves fast. It does not clear your browser history.</p></div>
 </div><div class="wrap"><p class="fine-print">© 2026 {E(L["owner"])} (sole trader), {E(L["ownerPlace"])}. ABN 53 687 374 897.</p></div></footer>
 <dialog class="help" id="help-dialog" aria-labelledby="help-title">
   <div class="help-in">
@@ -463,10 +495,12 @@ def page(path, active, title, desc, body):
         title = SEO_META[path]["title"]
         desc = SEO_META[path]["description"]
     r = "../" * path.count("/")
+    if path in QUICK_EXIT_WIPE_PAGES:
+        body = '<p class="note" id="quick-exit-clears"><strong>Quick exit on this page.</strong> It leaves fast and does not clear your browser history. It also clears what this site saved in this browser.</p>\n' + body
     if ra_read_page(path): body = ra_insert_bar(path, body)
     if path == "help.html": RA_HELP_BODY = body
-    out = head(title, desc, r, path) + header(active, r) + f'\n<main id="main"><div class="wrap">\n{body}\n</div></main>' + footer(r)
-    if path.startswith("families/") or path in ("before-you-drive.html", "other-support.html", "other-support-domestic-violence.html") or not KAI_ON:  # no Kai chat on families, the drive page, Other support (safe-browsing) or anywhere while KAI_ON is False
+    out = head(title, desc, r, path) + header(active, r, path) + f'\n<main id="main"><div class="wrap">\n{body}\n</div></main>' + footer(r)
+    if path.startswith("families/") or path in ("before-you-drive.html", "other-support.html", "other-support-domestic-violence.html", "hard-moments.html") or not KAI_ON:  # no Kai chat on families, the drive page, Other support, Hard moments (nothing saved on that page) or anywhere while KAI_ON is False
         out = re.sub(r'<script src="[^"]*kai[^"]*" defer></script>\n', "", out)
         out = re.sub(r'\n<div class="kai" id="kai".*?\n</div>(?=\n</body>)', "", out, flags=re.S)
     kai_here = 'id="kai"' in out
@@ -582,6 +616,7 @@ def build_home():
   <div class="hero-art"><img src="assets/logo-192.png" alt="HomeCircle logo: three people with arms raised inside a circle" width="260" height="260"><p>You're not alone.</p></div>
 </section>
 <div class="notice"><strong>Need help right now?</strong> {E(L["notMedicalDevice"])} In an emergency call <a href="tel:000">000</a>. For crisis support call Lifeline on <a href="tel:131114">13 11 14</a>. <a href="support-now.html">I need support now</a>.</div>
+{who_fork()}
 <div class="grid g2">{"".join(tile(h, t, s, tg, a, r) for h, t, s, tg, a in now_tiles)}</div>
 <p><a href="start-here.html#first-meeting">What to expect at your first meeting</a></p>
 <h2>What you can do here</h2>
@@ -601,7 +636,7 @@ def build_home():
 <li><strong>{E("Calm when you need it:")}</strong> <a href="meditations.html">{E("guided meditations")}</a>{E(" (4–5 min) and breathing exercises (1, 3 or 5 min)")}</li>
 <li><strong>{E("Events:")}</strong> <a href="events.html">{E("upcoming AA and NA recovery events")}</a>{E(" around Australia")}</li>
 <li><strong>{E("Families and friends:")}</strong> <a href="families/index.html">{E("ways to cope, what to say, and where to get support")}</a>{E(" when someone you love is struggling")}</li>
-<li><strong>{E("Safety first:")}</strong> {E("a one-tap Quick exit on the families pages, and ")}<a href="families/safety.html">{E("domestic and family violence help")}</a>{E(", including 1800RESPECT (")}<a href="tel:1800737732">1800 737 732</a>{E(")")}</li>
+<li><strong>{E("Safety first:")}</strong> {E("Quick exit on every page. It leaves fast and does not clear your browser history. Also ")}<a href="families/safety.html">{E("domestic and family violence help")}</a>{E(", including 1800RESPECT (")}<a href="tel:1800737732">1800 737 732</a>{E(")")}</li>
 <li><strong>{E("Checked sources:")}</strong> {E("linked to official and research sources, with the date each page was last checked")}</li>
 </ul>
 <p class="small">{E("HomeCircle is a support tool, not medical care. It isn't part of, affiliated with or endorsed by AA, NA, GA or PA. If you're in danger, call ")}<a href="tel:000">000</a>{E(". For crisis support, call Lifeline on ")}<a href="tel:131114">13 11 14</a>.</p></div>
@@ -759,6 +794,8 @@ def finish_item(i, path, parts, main, r):
         if links:
             main.append(src_list(links, "Read more"))
     main.append(f'<p class="small">{E(L["gpLine"])}</p>')
+    if i["kind"] == "breathing":
+        main.append(TRUST_TOOL)
     body = "".join(parts) + f'<div class="layout"><div>{"".join(main)}</div>{aside(r)}</div>'
     page(path, "library.html", f'{title_of(i)} – HomeCircle Library', web(i["summary"]), body)
 
@@ -842,7 +879,8 @@ def build_meditations():
 {holds_toggle(r)}
 <h2>Breathing practices</h2>{HOLDS_NOTE}<div class="grid g3">{tiles_b}</div>
 <h2>Meditations</h2><p>Each meditation is a few short steps. Eyes can stay open. Stop if you feel unwell.</p><div class="grid g3">{tiles_m}</div>
-<p class="note small">{E(L["trauma"])} {E(L["gpLine"])}</p>"""
+<p class="note small">{E(L["trauma"])} {E(L["gpLine"])}</p>
+{TRUST_TOOL}"""
     page("meditations.html", "meditations.html", "Meditations and breathing – HomeCircle", "A free animated breathing guide (box, 4-7-8, slow out-breath) and short guided meditations.", body)
 
 def build_meetings():
@@ -851,6 +889,7 @@ def build_meetings():
     body = f"""<h1>Find a meeting</h1>
 <p class="lede">AA and NA meetings across Australia, from the same public list the HomeCircle app uses. Search by suburb or postcode, and pick a day.</p>
 <div class="note"><p class="mt0"><strong>First meeting?</strong> Read <a href="start-here.html#first-meeting">what to expect at your first meeting</a>. Walking in a few minutes late, or just sitting and listening, is completely fine. HomeCircle does not host these meetings.</p></div>
+{TRUST_SEARCH}
 <form class="card" id="finder" role="search" hidden>
   <div class="form-row">
     <div class="wide"><label for="f-q">Suburb, postcode or meeting name</label><input type="search" id="f-q" name="q" autocomplete="off" placeholder="For example Bethania or 4205"></div>
@@ -1646,6 +1685,11 @@ def build_support_now():
         "Call 1800RESPECT 1800 737 732",
     )
     ll = HL["lifeline"]
+    slow_breath = breath_widget(["breath-46"], "", "breath-46", "-slow")
+    gentle = "The gentlest of the three."
+    if gentle not in slow_breath:
+        raise SystemExit("support-now: expected the slow out-breath line that says three guides")
+    slow_breath = slow_breath.replace(gentle, "The gentlest of the two.", 1)
     body = f"""<ul class="help-lines" id="now">
   <li><a class="first" href="tel:000">Call 000<small>{E(HL["000"]["detail"])}</small></a></li>
   <li><a class="second" href="tel:{ll["dial"]}">Call Lifeline {E(ll["displayNumber"])}<small>{E(ll["detail"])}</small></a></li>
@@ -1675,7 +1719,8 @@ def build_support_now():
 <h2 id="breathe">Breathing</h2>
 <div class="notice"><strong>Breath holds.</strong> {E(L["breathHold"])} The slow out-breath has no hold. If breath holds are hidden in this browser, box breathing is left out.</div>
 <p><strong>Slow out-breath, no hold.</strong> Breathe in for about 4. Breathe out for about 6. Repeat. This one never asks you to hold your breath.</p>
-{breath_widget(["breath-46"], "", "breath-46", "-slow")}
+{TRUST_TOOL}
+{slow_breath}
 <div class="card sage" data-holds-hidden-note hidden><h2 class="mt0">Breath holds are hidden in this browser</h2><p>You chose to hide breath holds, or saved a health note that rules them out. The slow out-breath above has no hold. Box breathing stays hidden until you ask to see it.</p><div class="btn-row"><button class="btn ghost" type="button" data-show-holds>Show box breathing anyway</button><a class="btn ghost" href="your-circle.html#health">Health safety</a></div></div>
 <div data-breath-hold>
 <h3>Box breathing</h3>
@@ -1687,7 +1732,8 @@ def build_support_now():
 <h2 id="meeting">If a meeting would help</h2>
 <p>Walking in a few minutes late, or just sitting and listening, is completely fine. You don't have to speak.</p>
 <p>HomeCircle does not host these meetings. The finder is an independent directory of public AA and NA listings. {E(L["notAffiliated"])} Each group sets its own guidelines. Times can change, so check the official listing.</p>
-<div class="btn-row"><a class="btn" href="meetings.html">Find a meeting</a><a class="btn ghost" href="start-here.html#first-meeting">What to expect at your first meeting</a></div>"""
+<div class="btn-row"><a class="btn" href="meetings.html">Find a meeting</a><a class="btn ghost" href="start-here.html#first-meeting">What to expect at your first meeting</a><a class="btn ghost" href="hard-moments.html">Hard moments</a></div>
+<p><a href="hard-moments.html">Hard moments</a> is a short guide for after work, a party, or Christmas.</p>"""
     page("support-now.html", "", "I need support now – HomeCircle",
          "Call 000 in an emergency, Lifeline on 13 11 14, or healthdirect on 1800 022 222. A short grounding exercise sits below the numbers. Support, not medical care.",
          body)
@@ -1700,6 +1746,18 @@ def build_start_here():
 <p class="lede">A calm path for a first visit. Plain language, free, and no account.</p>
 <p><strong>{E(L["notMedicalDevice"])}</strong> {E(L["gpLine"])} This page is not a treatment plan. It doesn't describe how a body changes over days or weeks.</p>
 <p>{E(L["notAffiliated"])} HomeCircle does not host, run or organise meetings. The meeting finder is an independent directory of public listings. A listing in the finder is not a meeting run by HomeCircle.</p>
+{who_fork(start_here=True)}
+<nav class="start-path" id="path" aria-labelledby="path-h">
+<h2 id="path-h">A path, if you want one</h2>
+<ol class="steps-list">
+<li><strong>Immediate danger and safety first.</strong> If you or someone else is in danger, call <a href="tel:000">000</a>. Read the <a href="#safety">safety note</a> before you change how much you drink or use.</li>
+<li><strong>Calm your nervous system right now.</strong> <a href="support-now.html">I need support now</a> has a short grounding exercise and a slow out-breath. You can stop any time.</li>
+<li><strong>What to expect at a first meeting.</strong> <a href="#first-meeting">A plain picture of a first meeting</a>. You don't have to speak.</li>
+<li><strong>Official meeting finders.</strong> <a href="https://meetings.aa.org.au/" rel="noopener">AA Australia's meeting list</a> and <a href="https://www.na.org.au/multi/" rel="noopener">NA Australia's meeting list</a> are the fellowships' own finders. <a href="meetings.html">HomeCircle's meeting finder</a> is an independent directory of public listings. HomeCircle does not host, run or organise meetings. <a href="find-treatment.html">Find treatment near you</a> links to official treatment finders.</li>
+<li><strong>Support for family and friends.</strong> <a href="families/index.html">For families and partners</a> is there if you are worried about someone you care about, or if someone is worried about you.</li>
+<li><strong>Hard moments.</strong> <a href="hard-moments.html">After work, parties, and Christmas</a>, in plain words.</li>
+</ol>
+</nav>
 <h2 id="first-meeting">What to expect at your first meeting</h2>
 <p>Meetings are run by their own groups. HomeCircle is not in the room. Groups differ, so treat this as a rough picture, not a rule book.</p>
 <ul>
@@ -1724,13 +1782,69 @@ def build_start_here():
 </div>
 <p>If a week goes differently, start again from wherever you are. This outline doesn't keep score.</p>
 <h2>If you need someone now</h2>
-<p><a href="support-now.html">I need support now</a> puts 000, Lifeline and a short grounding exercise on one page. <a href="find-treatment.html">Find treatment near you</a> lists official finders if you want a GP or a service. HomeCircle doesn't provide treatment.</p>
+<p><a href="support-now.html">I need support now</a> puts 000, Lifeline and a short grounding exercise on one page. <a href="find-treatment.html">Find treatment near you</a> lists official finders if you want a GP or a service. HomeCircle doesn't provide treatment. <a href="hard-moments.html">Hard moments</a> covers after work, parties, and Christmas.</p>
 <p class="small">{E(L["notAffiliated"])}</p>"""
     page("start-here.html", "", "Start here: what to expect at your first meeting – HomeCircle",
          "What to expect at a first meeting, a link to the meetings directory, and an optional first 30 days outline. HomeCircle doesn't host meetings. Support, not medical care.",
          body)
 
-build_home(); build_library(); build_steps(); build_meditations(); build_meetings(); build_help(); build_queensland(); build_new_south_wales(); build_victoria(); build_australia(); build_treatment(); build_drive(); build_support(); build_support_now(); build_start_here()
+def build_hard_moments():
+    """Situational guide. Australian numbers only. No storage, no new cookies."""
+    warn = "Sudden withdrawal from alcohol, benzodiazepines or opioids can be dangerous. Talk to a doctor, or call 000 in an emergency."
+    body = f"""<h1>Hard moments</h1>
+<p class="lede">Some parts of the week are harder than others. This page is for three of them: after work, a social event, and Christmas. Read one part, or all of them. Nothing here is a rule.</p>
+<p>HomeCircle is free, for adults 18 and over. HomeCircle is support, not medical care, and is not a medical device. This page doesn't set a cookie or save anything on your device.</p>
+<p>HomeCircle is independent and isn't affiliated with or endorsed by Alcoholics Anonymous, Narcotics Anonymous, Gamblers Anonymous, Porn Addicts Anonymous or SMART Recovery. HomeCircle does not host, run or organise meetings.</p>
+<div class="notice" id="withdrawal-warning"><strong>Don't stop suddenly.</strong> Sudden withdrawal from alcohol, benzodiazepines or opioids can be dangerous. Talk to a doctor before you cut back or stop. Call <a href="tel:000">000</a> in an emergency. For health advice, call healthdirect on <a href="tel:1800022222">1800 022 222</a>.</div>
+<h2 id="now">If you need someone now</h2>
+<ul class="help-lines">
+<li><a class="first" href="tel:000">Call 000<small>If you or someone else is in danger.</small></a></li>
+<li><a class="second" href="tel:131114">Lifeline 13 11 14<small>24 hours.</small></a></li>
+<li><a href="tel:1800022222">healthdirect 1800 022 222<small>Free health advice from a registered nurse, 24 hours.</small></a></li>
+<li><a href="tel:1800250015">National Alcohol and Other Drug Hotline 1800 250 015<small>Puts you through to your state or territory service. Open 24 hours, except calls from South Australia, which are answered 8.30am to 10pm.</small></a></li>
+</ul>
+<p class="small">These are independent services. HomeCircle isn't affiliated with them. Hours and numbers can change, so check the service's own website.</p>
+<h2 id="after-work">After work</h2>
+<p>Knock-off can be the longest hour of the day. You're tired, the day is still in your head, and the usual stop is right there: the pub, the bottle shop, the fridge when you walk in.</p>
+<p>You don't have to sort out your whole life in the car park.</p>
+<ul>
+<li>Eat something if you can. Hunger and tiredness make an urge louder.</li>
+<li>Change one small thing about the trip home. A different road. A phone call with someone who gets it. Ten quiet minutes in the car before you go anywhere.</li>
+<li>If the urge is sharp, a slow out-breath can take the edge off. <a href="support-now.html#breathe">I need support now</a> has one you can do where you are. You can finish it whenever you want.</li>
+<li>At work drinks, "I'm heading off" is a full sentence. You can leave early. You don't owe anyone the story.</li>
+<li>If today already went a way you didn't want, this page doesn't keep score. Tomorrow is still a day.</li>
+</ul>
+<p class="small">If this moment is about cutting back or stopping: {warn}</p>
+<h2 id="social">Social events and parties</h2>
+<p>A BBQ, a birthday, a wedding, a mate's place on a Saturday. Someone may put a drink in your hand before you've put your bag down. That doesn't mean you have to stay, or explain yourself.</p>
+<ul>
+<li>Before you go, know how you're getting home. Your own plan, not a maybe. <a href="before-you-drive.html">Before you drive</a> lists other ways home and the official limits pages for each state and territory.</li>
+<li>A drink you chose, like water or a soft drink, gives your hands something to hold. You don't have to announce anything.</li>
+<li>You can step outside. You can go home early. A party is not a test you pass.</li>
+<li>If someone pushes, a short answer is enough. You can repeat it. You don't have to tell your story.</li>
+<li>If you feel unsafe, call <a href="tel:000">000</a>.</li>
+</ul>
+<p class="small">If this moment is about cutting back or stopping: {warn}</p>
+<h2 id="christmas">Christmas and the holidays</h2>
+<p>December in Australia can mean heat, a full house, a work party, and a calendar that seems to revolve around drinks. It can also mean grief, an old argument, or a house that doesn't feel safe. You can take the day in pieces.</p>
+<ul>
+<li>You can arrive late and leave early. You can skip a lunch. Boxing Day can be quieter than Christmas Day, or it can be the harder one. Either is allowed.</li>
+<li>Plan one ordinary thing for the next day, not a perfect month. A walk. A meal. A call to someone kind.</li>
+<li>You don't have to match what everyone else is drinking, and you don't have to manage their drinking. If you're worried about someone you love, <a href="families/index.html">For families and partners</a> is for that.</li>
+<li>Public holidays can close the routines you usually lean on. The numbers at the top of this page still answer.</li>
+<li>If home isn't safe, call <a href="tel:000">000</a>. There is more on <a href="families/safety.html">violence at home</a>, including how to leave a page quickly.</li>
+</ul>
+<p class="small">If this moment is about cutting back or stopping: {warn}</p>
+<h2 id="meeting">A meeting, if you want one</h2>
+<p>Walking in a few minutes late, or just sitting and listening, is completely fine. You don't have to speak.</p>
+<p>HomeCircle does not host these meetings. The finder is an independent directory of public listings. A listing is not a meeting run by HomeCircle. <a href="https://meetings.aa.org.au/" rel="noopener">AA Australia</a> and <a href="https://www.na.org.au/multi/" rel="noopener">NA Australia</a> publish their own lists. HomeCircle isn't part of those fellowships.</p>
+<div class="btn-row"><a class="btn" href="meetings.html">Find a meeting</a><a class="btn ghost" href="start-here.html#first-meeting">What to expect at a first meeting</a><a class="btn ghost" href="support-now.html">I need support now</a></div>
+<p class="small">HomeCircle is support, not medical care. For any health concern, talk to your GP or a doctor.</p>"""
+    page("hard-moments.html", "hard-moments.html", "Hard moments: after work, parties and Christmas – HomeCircle",
+         "A plain Australian guide for after-work urges, social events, and Christmas. Free support for adults 18 and over. Not medical care. HomeCircle doesn't host meetings.",
+         body)
+
+build_home(); build_library(); build_steps(); build_meditations(); build_meetings(); build_help(); build_queensland(); build_new_south_wales(); build_victoria(); build_australia(); build_treatment(); build_drive(); build_support(); build_support_now(); build_start_here(); build_hard_moments()
 import sys as _os_sys; _os_sys.path.insert(0, str(ROOT / 'tools')); import other_support; other_support.build(page)
 for i in C["items"]:
     build_item(i)
