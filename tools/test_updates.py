@@ -25,9 +25,9 @@ WHERE = [
     "The HomeCircle app works online and offline. Kai, practices, the journal and day count work offline. Current meeting listings and outside links need a connection.",
     "HomeCircle US, a separate website for people in the United States, is now live at homecirclerecovery.com, with US crisis and support lines.",
 ]
-LEAD = "Answers below are for HomeCircle 1.3.0 for iPhone. In the app, open Profile and scroll to About to check your version."
+LEAD = "Answers below are for HomeCircle 1.3.2 for iPhone. In the app, open Profile and scroll to About to check your version."
 
-ok(updates["version"] == "1.3.0", "version is 1.3.0")
+ok(updates["version"] == "1.3.2", "version is 1.3.2")
 ok(updates["supportLead"] == LEAD, "support lead in updates.json is verbatim")
 ok("whereGoing" not in updates, "no Where HomeCircle is going section")
 ok([updates["whereWeAre"]["heading"]] + updates["whereWeAre"]["paragraphs"] == WHERE, "status wording in updates.json is verbatim")
