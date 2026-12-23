@@ -595,7 +595,7 @@ def build_home():
     ]
     feats2 = [
         ("your-circle.html", "Your circle", "A day counter and a private journal, kept only in this browser.", "Your circle", "oneThing"),
-        ("families/index.html", "For families & partners", "Worried about someone you love? What to say, warning signs and support for you.", "Families", "handOnChest"),
+        ("families/index.html", "For families & partners", "Worried about someone you love? What to say, what to watch for, and support for you too.", "Families", "handOnChest"),
         ("help.html", "Helplines", "000, Lifeline and every helpline in the app, plus lines in your state.", "Help", "handOnChest"),
         ("before-you-drive.html", "Before you drive", "Other ways home, what alcohol and drugs can do, official figures, and limits pages for each state and territory.", "Safety", "groundSee"),
     ]
@@ -608,12 +608,12 @@ def build_home():
 <section class="hero">
   <div>
     <p class="eyebrow">Free · Australian · No sign-in</p>
-    <h1><span class="grad-text">Support for your recovery journey</span></h1>
-    <p class="lede">HomeCircle is a free Australian recovery support app, and this website brings its no-account tools to your browser: find AA and NA meetings and add a reminder, breathe along with a guide, read plain-language guides and the 12 Steps, keep a day count and journal in your browser{", and chat with Kai" if KAI_ON else ""}.</p>
+    <h1><span class="grad-text">Recovery support, at your own pace</span></h1>
+    <p class="lede">HomeCircle is free Australian recovery support, and this website brings the app's tools to your browser with no account needed. You can find an AA or NA meeting, breathe along with a guide, read plain-language guides and the 12 Steps, keep a day count and journal in your browser, and chat with Kai, an automated recovery buddy.</p>
     <div class="btn-row"><a class="btn" href="meetings.html">Find a meeting</a><a class="btn ghost" href="meditations.html">Breathe now</a><a class="btn ghost" href="library.html">Open the Library</a></div>
     <p class="small">Everything here is free. No accounts, no cookies, no ads, no trackers and no analytics. Anything you save stays in this browser.</p>
   </div>
-  <div class="hero-art"><img src="assets/logo-192.png" alt="HomeCircle logo: three people with arms raised inside a circle" width="260" height="260"><p>You're not alone.</p></div>
+  <div class="hero-art"><img src="assets/logo-192.png" alt="HomeCircle logo: three people with arms raised inside a circle" width="260" height="260"><p>You don't have to carry it by yourself.</p></div>
 </section>
 <div class="notice"><strong>Need help right now?</strong> {E(L["notMedicalDevice"])} In an emergency call <a href="tel:000">000</a>. For crisis support call Lifeline on <a href="tel:131114">13 11 14</a>. <a href="support-now.html">I need support now</a>.</div>
 {who_fork()}
@@ -629,8 +629,8 @@ def build_home():
 </div>
 <p><a href="australia.html">Addiction support in Australia</a></p>
 {KAI_INTRO}
-<div class="card mt about-hc"><h2 class="mt0">{E("Support for your recovery journey, and for the people who love you")}</h2>
-<p>{E("Whether you're in recovery, or you're a parent, partner, child or friend of someone with an addiction, HomeCircle is here for you. It's free for everyone. The app is for adults 18+. Our ")}<a href="families/index.html">{E("Families pages")}</a>{E(" are open to everyone, with Kids Helpline (")}<a href="tel:1800551800">1800 55 1800</a>{E(") for young people.")}</p>
+<div class="card mt about-hc"><h2 class="mt0">{E("For your recovery, and for the people who love you")}</h2>
+<p>{E("Whether you're in recovery, or you're a parent, partner, child or friend of someone living with an addiction, there's room here for you. It's free for everyone. The app is for adults 18+. Our ")}<a href="families/index.html">{E("Families pages")}</a>{E(" are open to everyone, with Kids Helpline (")}<a href="tel:1800551800">1800 55 1800</a>{E(") for young people.")}</p>
 <ul>
 <li><strong>{E("Recovery support:")}</strong> {E("coping guides, plain-language reflections on the ")}<a href="twelve-steps.html">{E("12 Steps")}</a>{E(", an AA and NA ")}<a href="meetings.html">{E("meeting finder")}</a>{E(", plus links to Gamblers Anonymous and Porn Addicts Anonymous")}</li>
 <li><strong>{E("Calm when you need it:")}</strong> <a href="meditations.html">{E("guided meditations")}</a>{E(" (4–5 min) and breathing exercises (1, 3 or 5 min)")}</li>
